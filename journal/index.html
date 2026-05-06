@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f2038" />
+  <title>Trading Workbook | SignalPro</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SP</div>
+        <div>
+          <div class="brand-kicker">Private Trading Desk</div>
+          <div class="brand-title">SignalPro Workbook</div>
+        </div>
+      </div>
+
+      <div class="sidebar-block">
+        <div class="sidebar-label">Workspace</div>
+        <div class="sidebar-card">
+          <div class="sidebar-card-title">Journal + Research + Review</div>
+          <p class="sidebar-copy">
+            One desk for execution tracking, chart intelligence, macro scanning, and fast AI-assisted trade planning.
+          </p>
+        </div>
+      </div>
+
+      <div class="sidebar-block">
+        <div class="sidebar-label">AI Modes</div>
+        <div class="sidebar-list">
+          <div class="sidebar-pill">Chart Vision</div>
+          <div class="sidebar-pill">Macro Radar</div>
+          <div class="sidebar-pill">Desk Copilot</div>
+        </div>
+      </div>
+
+      <div class="sidebar-block">
+        <div class="sidebar-label">Engine</div>
+        <div class="sidebar-card compact">
+          <div class="status-badge status-wait" id="aiConfigStatus">Checking engine</div>
+          <p class="sidebar-copy" id="aiConfigNote">
+            The workspace is checking whether the hosted AI engine is online and ready.
+          </p>
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        Hosted mode keeps the OpenAI key on the server, not in the browser.
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Execution Meets Intelligence</div>
+          <h1>Trade like you have a desk, not just a journal.</h1>
+          <p>
+            Track performance, inspect chart screenshots, monitor live fundamentals, and ask for structured trade plans inside one professional workspace.
+          </p>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <span>Net P&amp;L</span>
+            <strong id="heroTotal">0.00</strong>
+          </div>
+          <div class="hero-metric">
+            <span>Win Rate</span>
+            <strong id="heroWin">0%</strong>
+          </div>
+          <div class="hero-metric">
+            <span>Trades Logged</span>
+            <strong id="heroCount">0</strong>
+          </div>
+          <div class="hero-metric">
+            <span>Average Trade</span>
+            <strong id="heroAverage">0.00</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="main-grid">
+        <section class="panel ledger-panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">Execution Ledger</div>
+              <h2>Trade Journal</h2>
+              <p class="panel-copy">
+                Review every position in one place so the journal becomes a real decision archive, not just a list of entries.
+              </p>
+            </div>
+            <button class="btn btn-danger" id="clearAll" type="button">Clear Journal</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Symbol</th>
+                  <th>Market</th>
+                  <th>Side</th>
+                  <th>Size</th>
+                  <th>Entry</th>
+                  <th>Exit</th>
+                  <th>R:R</th>
+                  <th>P&amp;L</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+
+          <div class="panel-note">
+            Trades are stored in this browser for your personal journal history.
+          </div>
+        </section>
+
+        <aside class="stack">
+          <section class="panel" id="formPanel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-kicker">Journal Entry</div>
+                <h3 id="formTitle">Add Trade</h3>
+                <p class="panel-copy" id="formSubtitle">
+                  Log the position details immediately after execution so your review stays accurate.
+                </p>
+              </div>
+            </div>
+
+            <form id="journalForm" class="form-grid">
+              <input type="hidden" id="tradeId" />
+
+              <div class="field">
+                <label for="date">Date</label>
+                <input type="date" id="date" required />
+              </div>
+              <div class="field">
+                <label for="symbol">Symbol</label>
+                <input id="symbol" placeholder="EURUSD" required />
+              </div>
+
+              <div class="field">
+                <label for="instrument">Instrument</label>
+                <select id="instrument">
+                  <option value="forex">Forex</option>
+                  <option value="gold">Gold (XAUUSD)</option>
+                  <option value="silver">Silver (XAGUSD)</option>
+                  <option value="indices">Indices</option>
+                  <option value="crypto">Crypto</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dir">Direction</label>
+                <select id="dir">
+                  <option>Long</option>
+                  <option>Short</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="size">Lot / Size</label>
+                <input type="number" id="size" step="any" min="0" placeholder="1.00" />
+              </div>
+              <div class="field" id="contractWrap" hidden>
+                <label for="contract">Contract Size</label>
+                <input type="number" id="contract" step="any" min="0" placeholder="100000" />
+              </div>
+
+              <div class="field">
+                <label for="entry">Entry</label>
+                <input type="number" id="entry" step="any" required />
+              </div>
+              <div class="field">
+                <label for="exit">Exit</label>
+                <input type="number" id="exit" step="any" required />
+              </div>
+
+              <div class="field">
+                <label for="sl">Stop Loss</label>
+                <input type="number" id="sl" step="any" placeholder="Price level" />
+              </div>
+              <div class="field">
+                <label for="tp">Take Profit</label>
+                <input type="number" id="tp" step="any" placeholder="Price level" />
+              </div>
+
+              <div class="field field-full" id="rrWrap">
+                <div class="rr-display" id="rrDisplay">
+                  <div class="rr-label">Risk : Reward</div>
+                  <div class="rr-value" id="rrValue">—</div>
+                  <div class="rr-note" id="rrNote">Enter entry, SL and TP to calculate</div>
+                </div>
+              </div>
+
+              <div class="field field-full">
+                <label for="notes">Notes</label>
+                <textarea id="notes" placeholder="Setup quality, execution notes, emotions, mistakes, or what you want to review later."></textarea>
+              </div>
+
+              <div class="field field-full">
+                <label for="tradeImage">Trade Screenshot</label>
+                <input id="tradeImage" type="file" accept="image/*" />
+                <div class="field-note">
+                  Optional. Save the chart or execution screenshot with this trade entry. Large phone screenshots are compressed automatically for browser storage.
+                </div>
+              </div>
+
+              <div class="field field-full">
+                <div class="trade-shot" id="tradeImagePreview">No trade screenshot attached yet.</div>
+                <div class="trade-shot-meta">
+                  <div class="field-note" id="tradeImageMeta">
+                    Attach a screenshot to keep the visual setup alongside your notes.
+                  </div>
+                  <button class="btn btn-secondary" type="button" id="removeTradeImage" disabled>Remove Image</button>
+                </div>
+              </div>
+
+              <div class="form-actions field-full">
+                <button class="btn btn-primary" type="submit" id="saveButton">Save Trade</button>
+                <button class="btn btn-secondary" type="button" id="resetForm">Reset Form</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-kicker">Performance Snapshot</div>
+                <h3>Journal Metrics</h3>
+              </div>
+            </div>
+
+            <div class="metrics">
+              <div class="metric-card" id="metricTotalCard">
+                <span>Total P&amp;L</span>
+                <strong id="total">0.00</strong>
+              </div>
+              <div class="metric-card">
+                <span>Win Rate</span>
+                <strong id="win">0%</strong>
+              </div>
+              <div class="metric-card">
+                <span>Trades</span>
+                <strong id="count">0</strong>
+              </div>
+              <div class="metric-card" id="metricBestCard">
+                <span>Best Trade</span>
+                <strong id="best">0.00</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel insight-card">
+            <div class="panel-kicker">Review Standard</div>
+            <p id="reviewNote">
+              A strong workbook captures the setup, the catalyst, the risk, and whether the execution followed plan. Keep those four parts consistent.
+            </p>
+          </section>
+        </aside>
+      </div>
+
+      <section class="panel signalpro-shell">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">SignalPro Intelligence</div>
+            <h2>AI Trading Workspace</h2>
+            <p class="panel-copy">
+              A hosted AI desk for visual chart reads, live fundamental scanning, and fast trading copilot workflows.
+            </p>
+          </div>
+          <div class="brand-chip">Server Protected</div>
+        </div>
+
+        <div class="signal-overview">
+          <div class="signal-card">
+            <h4>Chart Vision</h4>
+            <p>Visual structure analysis with directional bias, invalidation, confluences, and execution prompts.</p>
+          </div>
+          <div class="signal-card">
+            <h4>Macro Radar</h4>
+            <p>Live web-based market research focused on the current drivers behind a symbol or asset.</p>
+          </div>
+          <div class="signal-card">
+            <h4>Desk Copilot</h4>
+            <p>A chat-style assistant for trade plans, market questions, and deeper review prompts.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="signal-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">Visual Signal Analysis</div>
+              <h3>Chart Vision Agent</h3>
+            </div>
+            <div class="section-tag">Image + Structure</div>
+          </div>
+
+          <form id="chartForm" class="form-grid compact-grid">
+            <div class="field">
+              <label for="chartSymbol">Symbol</label>
+              <input id="chartSymbol" placeholder="XAUUSD" required />
+            </div>
+            <div class="field">
+              <label for="chartTimeframe">Timeframe</label>
+              <input id="chartTimeframe" placeholder="H1 / H4 / 15m" required />
+            </div>
+            <div class="field field-full">
+              <label for="chartImage">Chart Screenshot</label>
+              <input id="chartImage" type="file" accept="image/*" required />
+            </div>
+            <div class="field field-full">
+              <label for="chartNotes">Trader Context</label>
+              <textarea id="chartNotes" placeholder="Session, setup idea, marked levels, or what you want the model to concentrate on."></textarea>
+            </div>
+            <div class="form-actions field-full">
+              <button class="btn btn-primary" type="submit">Run Chart Vision</button>
+              <button class="btn btn-secondary" type="button" id="resetChart">Reset Chart Desk</button>
+            </div>
+          </form>
+
+          <div class="status-row">
+            <div class="status-badge status-wait" id="chartStatus">Awaiting screenshot</div>
+            <div class="status-note" id="chartStatusNote">The AI returns a conditional trade read, not a guaranteed signal.</div>
+          </div>
+
+          <div class="result-shell">
+            <div class="preview-box" id="chartPreview">
+              Upload a screenshot to inspect structure, momentum, and execution quality.
+            </div>
+            <div id="chartResult" class="result-empty">
+              No chart analysis yet.
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">Live Market Research</div>
+              <h3>Macro Radar Agent</h3>
+            </div>
+            <div class="section-tag">Web Search Intelligence</div>
+          </div>
+
+          <form id="newsForm" class="form-grid compact-grid">
+            <div class="field">
+              <label for="newsSymbol">Symbol / Asset</label>
+              <input id="newsSymbol" placeholder="EURUSD, BTCUSD, NAS100" required />
+            </div>
+            <div class="field">
+              <label for="newsHorizon">Trading Horizon</label>
+              <select id="newsHorizon">
+                <option>Intraday</option>
+                <option>Swing</option>
+                <option>Position</option>
+              </select>
+            </div>
+            <div class="field field-full">
+              <label for="newsFocus">Focus</label>
+              <input id="newsFocus" placeholder="Rates, CPI, central banks, earnings, risk sentiment, flows" />
+            </div>
+            <div class="field field-full">
+              <label for="newsNotes">Extra Notes</label>
+              <textarea id="newsNotes" placeholder="Your current bias, known event risk, or the angle you want the AI to prioritize."></textarea>
+            </div>
+            <div class="form-actions field-full">
+              <button class="btn btn-primary" type="submit">Run Macro Radar</button>
+              <button class="btn btn-secondary" type="button" id="resetNews">Reset Macro Radar</button>
+            </div>
+          </form>
+
+          <div class="status-row">
+            <div class="status-badge status-wait" id="newsStatus">Awaiting query</div>
+            <div class="status-note" id="newsStatusNote">This agent searches current web coverage and summarizes the market implications.</div>
+          </div>
+
+          <div class="result-shell">
+            <div id="newsResult" class="result-empty">No fundamental analysis yet.</div>
+            <div id="newsSources"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">Interactive Market Assistant</div>
+              <h3>Desk Copilot</h3>
+            </div>
+            <div class="section-tag">Chat-Style Workflow</div>
+          </div>
+
+          <form id="copilotForm" class="form-grid compact-grid">
+            <div class="field">
+              <label for="copilotMode">Copilot Mode</label>
+              <select id="copilotMode">
+                <option value="trade-plan">Trade Plan</option>
+                <option value="journal-review">Journal Review</option>
+                <option value="market-question">Market Question</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="copilotSymbol">Symbol / Topic</label>
+              <input id="copilotSymbol" placeholder="GBPUSD or your trading question" required />
+            </div>
+            <div class="field field-full">
+              <label for="copilotPrompt">Ask The Desk</label>
+              <textarea id="copilotPrompt" placeholder="Example: Build me a clean intraday trade plan for GBPUSD around London open, with levels to watch, invalidation, and what would make the setup not worth taking."></textarea>
+            </div>
+            <div class="form-actions field-full">
+              <button class="btn btn-primary" type="submit">Ask Copilot</button>
+              <button class="btn btn-secondary" type="button" id="resetCopilot">Reset Copilot</button>
+            </div>
+          </form>
+
+          <div class="status-row">
+            <div class="status-badge status-wait" id="copilotStatus">Ready for prompt</div>
+            <div class="status-note" id="copilotStatusNote">Use this as your fast AI assistant for planning, review, and market questions.</div>
+          </div>
+
+          <div class="copilot-box" id="copilotResult">
+            <p>No copilot response yet.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">Live Terminal</div>
+              <h3>AI Briefing Stream</h3>
+              <p class="panel-copy">
+                The desk logs recent chart, macro, and copilot outputs so your workflow feels more like a live intelligence terminal.
+              </p>
+            </div>
+          </div>
+
+          <div class="stream-shell" id="briefingStream">
+            <div class="stream-empty">Run any AI mode to start building a live briefing stream here.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
